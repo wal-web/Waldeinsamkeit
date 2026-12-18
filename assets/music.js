@@ -1,6 +1,6 @@
 const playlists = [...document.querySelectorAll(".music-years a")];
-const charts = document.querySelectorAll(".music-chart");
-const player = document.querySelector(".music-player iframe");
+const trackList = document.querySelector(".music-chart ol");
+const cover = document.querySelector(".music-player img");
 const directLink = document.querySelector(".music-player a");
 
 const message = document.querySelector(".preview-message");
@@ -17,8 +17,15 @@ function stopPreview() {
   render(false);
 }
 
-document.querySelectorAll(".music-chart li[data-preview]").forEach(row => {
-  const title = row.querySelector("strong").textContent;
+function createRow(id, index) {
+  const { title, artist, cover, url, preview } = replayTracks[id];
+  const row = document.createElement("li");
+  row.innerHTML = '<a target="_blank" rel="noopener"><span></span><img alt="" loading="lazy" width="46" height="46"><div><strong></strong><small></small></div></a>';
+  row.querySelector("a").href = url;
+  row.querySelector("span").textContent = String(index + 1).padStart(2, "0");
+  row.querySelector("img").src = cover;
+  row.querySelector("strong").textContent = title;
+  row.querySelector("small").textContent = artist;
   const button = document.createElement("button");
   button.type = "button";
   button.className = "preview-play";
@@ -32,7 +39,7 @@ document.querySelectorAll(".music-chart li[data-preview]").forEach(row => {
   button.addEventListener("click", () => {
     if (current?.button !== button) {
       stopPreview();
-      const audio = new Audio(row.dataset.preview);
+      const audio = new Audio(preview);
       current = { button, audio, render };
       audio.onended = () => { if (current?.audio === audio) stopPreview(); };
       audio.onpause = () => { if (current?.audio === audio) render(false); };
@@ -50,7 +57,8 @@ document.querySelectorAll(".music-chart li[data-preview]").forEach(row => {
       message.hidden = false;
     });
   });
-});
+  return row;
+}
 window.addEventListener("pagehide", stopPreview);
 
 function selectPlaylist(index) {
@@ -59,12 +67,16 @@ function selectPlaylist(index) {
   playlists.forEach((link, i) => {
     if (i === index) link.setAttribute("aria-current", "true");
     else link.removeAttribute("aria-current");
-    charts[i].hidden = i !== index;
   });
   const url = new URL(selected.href);
-  url.hostname = "embed.music.apple.com";
-  if (player.src !== url.href) player.src = url.href;
-  player.title = "Apple Music · " + selected.dataset.title;
+  const playlist = url.pathname.split("/").at(-2);
+  const tracks = replayOrder[playlist];
+  document.querySelector("#playlist-title").textContent = selected.dataset.title;
+  document.querySelector(".song-count").textContent = tracks.length + " bài hát";
+  trackList.replaceChildren(...tracks.map(createRow));
+  trackList.scrollTop = 0;
+  cover.src = "assets/replay-covers/" + playlist + ".jpg";
+  cover.alt = selected.dataset.title;
   directLink.href = selected.href;
 }
 

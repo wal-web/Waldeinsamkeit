@@ -77,7 +77,11 @@
   const sort = node("select","film-sort");
   sort.setAttribute("aria-label","Sắp xếp phim");
   ["Mới thêm","Tên A–Z","Nhiều tập nhất","Ít tập nhất","Điểm cao nhất"].forEach((t,i)=>sort.add(new Option(t,i)));
-  bar.append(sort);
+  const sortWrap = node("label","film-sort-wrap");
+  const sortText = node("span","film-sort-text","");
+  sortText.setAttribute("aria-hidden","true");
+  sortWrap.append(sortText, sort);
+  bar.append(sortWrap);
   function closeMenus(except) {
     for (const {menu} of menus) if (!menu.contains(except)) menu.open=false;
   }
@@ -123,6 +127,7 @@
     panel.addEventListener("close",update);
   }
   function update() {
+    sortText.textContent = sort.selectedOptions[0].textContent;
     const terms=normalize(input.value.trim()).split(/\s+/);
     let visible=0;
     const compare = [

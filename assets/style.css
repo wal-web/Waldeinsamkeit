@@ -66,6 +66,7 @@
 /* AI BL */
 .film-grid { grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start }
 .film-grid .entry-card img { aspect-ratio:16/9; height:auto }
+.film-grid [data-film="rbmk"] img { object-fit:cover; object-position:center 22% }
 .film-grid .entry-copy h3 { font-size:23px; line-height:1.4; margin:6px 0 }
 .film-grid .entry-card h3 a:hover { text-decoration:underline }
 .film-grid .entry-copy { padding:16px 18px 10px }
@@ -156,23 +157,26 @@ body:has(.film-panel[open]) { overflow:hidden }
 .music-years { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:28px }
 .music-years a { padding:9px 16px; font-size:14px; font-weight:600; border-radius:24px; background:var(--ice); color:var(--navy) }
 .music-years a:hover,.music-years a[aria-current] { background:var(--navy); color:white }
-.music-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:clamp(24px,4vw,56px) }
-.music-chart h2 { font-size:clamp(22px,2vw,28px); margin:0 0 12px }
-.music-chart ol { list-style:none; padding:0; margin:0 }
+.music-layout { display:grid; grid-template-columns:minmax(0,44%) minmax(0,1fr); gap:clamp(24px,4vw,56px) }
+.music-chart header { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:52px }
+.music-chart h2 { font-size:clamp(21px,2vw,28px); margin:0 }
+.music-chart .song-count { color:var(--muted); font-weight:500; white-space:nowrap }
+.music-chart ol { list-style:none; padding:0 10px 0 0; margin:0; height:clamp(300px,calc(44vw - 44px),425px); overflow-y:auto; scrollbar-color:var(--sky) var(--ice); scrollbar-width:thin; border-bottom:1px solid var(--line) }
 .music-chart li { border-top:1px solid var(--line) }
-.music-chart li a { display:grid; grid-template-columns:24px 46px minmax(0,1fr); align-items:center; gap:12px; padding:12px 0; line-height:1.45 }
+.music-chart li a { display:grid; grid-template-columns:28px 46px minmax(0,1fr); align-items:center; gap:12px; padding:12px 0; line-height:1.45 }
 .music-chart li a:hover { background:var(--ice) }
 .music-chart img { border-radius:6px; background:var(--ice) }
 .music-chart span { font-size:13px; font-weight:700; color:var(--navy) }
 .music-chart strong,.music-chart small { display:block; overflow-wrap:anywhere }
 .music-chart small { color:var(--muted); margin-top:2px }
-.music-player iframe { display:block; width:100%; height:418px; border:0; border-radius:12px; background:var(--ice) }
-.music-player a { display:inline-block; font-size:14px; margin-top:8px }
+.music-player a { display:block; font-size:14px }
+.music-player img { display:block; width:100%; height:auto; aspect-ratio:1; border-radius:14px; margin-bottom:12px; box-shadow:0 8px 24px #10263e16 }
 @media(max-width:760px) {
   .music-layout { grid-template-columns:minmax(0,1fr) }
   .music-years a { padding:9px 13px }
   .music-chart li a { padding:8px 0 }
-  .music-player iframe { height:clamp(340px,60vh,440px) }
+  .music-player { width:min(100%,360px); justify-self:center }
+  .music-chart ol { height:60dvh; max-height:540px }
 }
 
 /* Apple Music previews */
@@ -192,5 +196,17 @@ body:has(.film-panel[open]) { overflow:hidden }
 }
 .preview-play:focus-visible { outline:2px solid var(--navy); outline-offset:3px }
 @media(max-width:420px) {
-  .music-chart li a { grid-template-columns:18px 46px minmax(0,1fr); gap:8px }
+  .music-chart img { width:40px; height:40px }
+  .music-chart li a { grid-template-columns:25px 40px minmax(0,1fr); gap:8px }
 }
+
+/* AO3 — published Google Sheets workbook */
+.content-area.ao3-sheet { max-width:1680px; padding:clamp(16px,3vw,44px) clamp(10px,3vw,48px) 60px }
+.ao3-sheet iframe { display:block; width:100%; height:80vh; height:80dvh; border:1px solid var(--line); background:white }
+.ao3-links { display:flex; justify-content:space-between; gap:10px 20px; flex-wrap:wrap; margin-top:12px; font-size:14px }
+
+.film-sort-wrap { position:relative; display:inline-flex; align-items:center; justify-self:start; gap:7px; margin-left:auto; padding:10px 14px; background:white; border:1px solid #c7d9ea; border-radius:8px; color:var(--navy); font:600 14px var(--sans) }
+.film-sort-wrap::after { content:""; width:6px; height:6px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:translateY(-2px) rotate(45deg) }
+.film-sort-wrap .film-sort { position:absolute; inset:0; width:100%; height:100%; opacity:0 }
+.film-sort-wrap:focus-within { outline:2px solid var(--navy) }
+@media(max-width:760px) { .film-sort-wrap { margin-left:0 } }
