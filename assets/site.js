@@ -22,12 +22,14 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
-const tree = document.querySelector(".main-nav > .nav-dropdown");
-if (tree) {
+const trees = document.querySelectorAll(".main-nav > .nav-dropdown");
+if (trees.length) {
   const desktop = matchMedia("(min-width:761px)");
   function alignMenu() {
-    const bounds = tree.getBoundingClientRect();
-    tree.classList.toggle("reverse", desktop.matches && bounds.left + 570 > document.documentElement.clientWidth);
+    for (const tree of trees) {
+      const width = tree.querySelector(".dropdown-menu .nav-dropdown") ? 570 : 190;
+      tree.classList.toggle("reverse", desktop.matches && tree.getBoundingClientRect().left + width > document.documentElement.clientWidth);
+    }
   }
   alignMenu();
   window.addEventListener("resize", alignMenu);
@@ -65,7 +67,9 @@ if (tree) {
     });
   });
   document.addEventListener("click", event => {
-    if (!tree.contains(event.target)) setExpanded(tree, false);
+    for (const tree of trees) {
+      if (!tree.contains(event.target)) setExpanded(tree, false);
+    }
   });
 }
 
