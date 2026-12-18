@@ -74,7 +74,7 @@ if (trees.length) {
 }
 
 const titleSearch = document.querySelector(".title-search");
-if (titleSearch) {
+if (titleSearch && !document.querySelector(".film-grid")) {
   const input = titleSearch.querySelector("input");
   const cards = Array.from(document.querySelectorAll(".dou-grid article"));
   const fold = text => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("đ", "d");
