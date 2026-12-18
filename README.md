@@ -29,6 +29,6 @@ Then visit http://localhost:8000.
 ## Notes
 - This is a static website: no server or database is required.
 - The newsletter form is a front-end demo and does not collect or send email addresses.
-- Spotify/YouTube links are placeholders; replace them with your own playlist URLs.
+- Music links open the original Apple Music playlists. Travel albums open on WordPress.
 - The current photos are illustrative remote Unsplash images, not copied WordPress media.
 - Some original WordPress features (comments, subscriptions, account widgets) require a backend and are not included.
