@@ -21,3 +21,70 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 });
+
+const tree = document.querySelector(".main-nav > .nav-dropdown");
+if (tree) {
+  const desktop = matchMedia("(min-width:761px)");
+  function alignMenu() {
+    const bounds = tree.getBoundingClientRect();
+    tree.classList.toggle("reverse", desktop.matches && bounds.left + 570 > document.documentElement.clientWidth);
+  }
+  alignMenu();
+  window.addEventListener("resize", alignMenu);
+  document.fonts.ready.then(alignMenu);
+
+  function setExpanded(item, open) {
+    item.classList.toggle("expanded", open);
+    item.querySelector(".branch-toggle").setAttribute("aria-expanded", String(open));
+    if (!open) {
+      item.querySelectorAll(".expanded").forEach(child => setExpanded(child, false));
+    } else {
+      for (const sibling of item.parentElement.children) {
+        if (sibling !== item && sibling.classList.contains("expanded")) setExpanded(sibling, false);
+      }
+    }
+  }
+  document.querySelectorAll(".nav-dropdown").forEach(item => {
+    const button = item.querySelector(".branch-toggle");
+    button.addEventListener("click", () => setExpanded(item, !item.classList.contains("expanded")));
+    item.addEventListener("pointerenter", event => {
+      if (desktop.matches && event.pointerType === "mouse") setExpanded(item, true);
+    });
+    item.addEventListener("pointerleave", event => {
+      if (desktop.matches && event.pointerType === "mouse") setExpanded(item, false);
+    });
+    item.addEventListener("focusout", event => {
+      if (!item.contains(event.relatedTarget)) setExpanded(item, false);
+    });
+    item.addEventListener("keydown", event => {
+      if (event.key === "Escape" && item.classList.contains("expanded")) {
+        event.stopPropagation();
+        button.focus();
+        setExpanded(item, false);
+      }
+    });
+  });
+  document.addEventListener("click", event => {
+    if (!tree.contains(event.target)) setExpanded(tree, false);
+  });
+}
+
+const titleSearch = document.querySelector(".title-search");
+if (titleSearch) {
+  const input = titleSearch.querySelector("input");
+  const cards = Array.from(document.querySelectorAll(".dou-grid article"));
+  const fold = text => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("đ", "d");
+  const titles = cards.map(card => fold(card.querySelector(".entry-copy").querySelector(".tag").textContent + " " + card.querySelector("h3").textContent));
+  function filterTitles() {
+    const terms = fold(input.value.trim()).split(/\s+/);
+    let count = 0;
+    cards.forEach((card, index) => {
+      card.hidden = !terms.every(term => titles[index].includes(term));
+      if (!card.hidden) count++;
+    });
+    titleSearch.querySelector("output").textContent = count + " / " + cards.length;
+    document.querySelector(".no-titles").hidden = count > 0;
+  }
+  input.addEventListener("input", filterTitles);
+  filterTitles();
+}

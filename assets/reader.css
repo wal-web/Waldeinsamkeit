@@ -1,0 +1,5 @@
+body { margin:0; color:#172d45; font:18px/1.85 Georgia,serif; overflow-wrap:anywhere }
+article { max-width:68ch; margin:auto; padding:12px clamp(18px,5vw,56px) 72px }
+nav a { display:block }
+a { color:#204c76 }
+blockquote { border-left:3px solid #92b2d0; padding-left:16px; margin-left:0 }

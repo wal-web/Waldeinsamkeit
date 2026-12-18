@@ -1,0 +1,56 @@
+.tracker { background:white; color:#37352f; font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif }
+.tracker-cover { display:block; width:100%; height:clamp(155px,30vh,340px); object-fit:cover; object-position:center 85.44% }
+.tracker-inner { padding:0 clamp(18px,6vw,96px) 80px; overflow-wrap:anywhere }
+.tracker-icon { display:block; width:78px; margin:-42px 0 14px; position:relative }
+.tracker h1 { font-size:clamp(32px,4vw,42px); line-height:1.2; letter-spacing:-.035em; margin:0 0 26px }
+.tracker p,.tracker li { margin:6px 0 }
+.tracker a { text-decoration:underline; text-decoration-color:#bbb; text-underline-offset:3px }
+.tracker a:hover { color:var(--navy); text-decoration-color:currentColor }
+.tracker .pending { margin-top:32px }
+.tracker ul { padding-left:25px; margin-top:4px }
+.library { margin-top:46px }
+.library-bar { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px }
+.library h2 { font-size:22px; margin:0; letter-spacing:-.025em }
+.library output { color:#666; font-size:14px }
+.library input { margin-left:auto; width:min(100%,235px); padding:8px 10px; border:1px solid #ddd; border-radius:6px; font:inherit; font-size:14px }
+.shelf { overflow:auto; max-height:75vh; border-bottom:1px solid #eee; scrollbar-color:#bfcad5 transparent }
+.tracker table { width:max-content; table-layout:fixed; border-spacing:0; font-size:14px; line-height:1.5 }
+.tracker :is(th,td) { padding:7px 9px; border-right:1px solid #eee; border-top:1px solid #eee; vertical-align:top; text-align:left }
+.tracker th { position:sticky; top:0; z-index:2; background:#fafafa; color:#676767; font-weight:500 }
+.tracker th button { font:inherit; color:inherit; padding:0; border:0; background:none; cursor:pointer; text-align:left; width:100% }
+.tracker th button:hover { color:var(--navy) }
+.tracker [aria-sort=ascending] button:after { content:" ↑" }
+.tracker [aria-sort=descending] button:after { content:" ↓" }
+.tracker td { white-space:pre-wrap; max-width:1011px }
+.tracker td:nth-child(2) { font-weight:600; width:245px; max-width:245px }
+.tracker td:nth-child(6) { max-width:150px }
+.tracker td:last-child { max-width:240px }
+.tracker tr:hover td { background:#f6faff }
+.pill { display:inline-block; padding:1px 7px; border-radius:4px; background:#eee; white-space:nowrap; font-size:13px }
+.pill.brown { background:#eee0da }.pill.red { background:#ffe2dd }.pill.blue { background:#d3e5ef }
+.pill.purple { background:#e8deee }.pill.yellow { background:#fdecc8 }.pill.green { background:#dbeddb }
+.pill.orange { background:#fadec9 }.pill.pink { background:#f5e0e9 }.pill.gray { background:#e3e2e0 }
+@media(max-width:600px) {
+ .library input { width:100%; font-size:16px }
+ .tracker td:nth-child(10),.tracker th:nth-child(10) { max-width:78vw }
+}
+.filters { display:flex; gap:10px; flex-wrap:wrap; align-items:start; margin:12px 0 }
+.filters summary,.filters select,.filters>button,.expand { background:white; border:1px solid var(--line); color:var(--navy); padding:7px 10px; border-radius:6px; font:500 14px/1.4 var(--sans); cursor:pointer; max-width:100% }
+.filters details[open] { width:100% }
+.filters details summary { width:fit-content }
+.filters fieldset { border:0; padding:0; min-width:0; margin:10px 0 }
+.filters legend { font-size:13px; font-weight:600 }
+.filters .pill { margin:3px }
+.tracker button.pill { border:0; color:inherit; cursor:pointer; font-family:inherit; padding:4px 8px }
+.tracker .pill[aria-pressed=true],.tracker .pill:hover { outline:2px solid var(--navy) }
+.expand { display:block; margin-top:6px; font-size:12px; padding:4px 7px; background:var(--ice) }
+.expand:hover,.filters>button:hover { background:var(--navy);color:white }
+#reader { width:min(840px,96vw); max-width:96vw; height:90dvh; padding:0; border:none; border-radius:12px; color:var(--ink) }
+#reader[open] { display:flex; flex-direction:column }
+#reader::backdrop { background:#0b213a88 }
+body:has(#reader[open]) { overflow:hidden }
+#reader header { display:flex; align-items:center; gap:12px; padding:14px; background:var(--ice); font-size:14px }
+#reader strong { flex:1; max-height:18vh; overflow:auto }
+#reader button { font-size:26px; background:none; border:0; cursor:pointer; color:var(--navy) }
+#reader iframe { border:0; width:100%; flex:1 }
+.reader-info:not(:empty) { padding:20px; overflow:auto }
