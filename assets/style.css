@@ -292,3 +292,16 @@ body::before {
   .reading-directory { grid-template-columns: minmax(0, 1fr); gap: 0 }
   .reading-cover { max-width: 18rem }
 }
+
+/* Keep controls clear of phone screen cutouts on edge-to-edge viewports. */
+@media (pointer: coarse) {
+  body {
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  }
+  .topline {
+    height: calc(4px + env(safe-area-inset-top, 0px));
+    background: #091d30;
+    border-bottom: 4px solid var(--navy);
+  }
+  .site-footer { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) }
+}
