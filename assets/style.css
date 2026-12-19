@@ -164,7 +164,7 @@ body:has(.film-panel[open]) { overflow:hidden }
 .music-chart ol { list-style:none; padding:0 10px 0 0; margin:0; height:clamp(300px,calc(44vw - 44px),425px); overflow-y:auto; scrollbar-color:var(--sky) var(--ice); scrollbar-width:thin; border-bottom:1px solid var(--line) }
 .music-chart li { border-top:1px solid var(--line) }
 .music-chart li a { display:grid; grid-template-columns:28px 46px minmax(0,1fr); align-items:center; gap:12px; padding:12px 0; line-height:1.45 }
-.music-chart li a:hover { background:var(--ice) }
+.music-chart li a:hover { background:#ffffff20 }
 .music-chart img { border-radius:6px; background:var(--ice) }
 .music-chart span { font-size:13px; font-weight:700; color:var(--navy) }
 .music-chart strong,.music-chart small { display:block; overflow-wrap:anywhere }
@@ -211,12 +211,76 @@ body:has(.film-panel[open]) { overflow:hidden }
 .film-sort-wrap:focus-within { outline:2px solid var(--navy) }
 @media(max-width:760px) { .film-sort-wrap { margin-left:0 } }
 
-/* Lake backdrop beneath the full-width homepage sections. */
-.home-page { isolation:isolate }
-.home-page::before {
+/* Shared Banff backdrop */
+body { isolation:isolate }
+body::before {
   content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
   background:linear-gradient(#091d30b8,#091d30bf),url("banff-lake.jpg") center / cover no-repeat;
 }
 .home-page :is(.intro,.explore,.quote-band) { color:white; background:transparent }
 .home-page :is(.intro,.explore) :is(.section-kicker,.definition,.intro-copy,.text-link,.section-heading > p) { color:#f1f7fc }
 .home-page .text-link { border-color:currentColor }
+
+.page-hero { background:transparent }
+.content-area { color:#f1f7fc }
+.content-area > p, .content-area > p a.external, .title-search output { color:inherit }
+.content-area :is(.entry-card,.category-tile,.film-filter,.film-panel) { color:var(--ink) }
+.music-page .music-chart { padding:0 clamp(12px,2vw,24px) 12px; color:#f1f7fc }
+.music-page .music-player a.external,.music-page .preview-message { color:white }
+
+.site-footer {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 23rem);
+  align-items: center;
+  gap: 16px 32px;
+  padding: 20px clamp(18px, 5vw, 76px) 12px;
+}
+.footer-main { display: grid; justify-items: start; justify-content: start; gap: 5px; padding: 0 }
+.footer-main > p, .footer-links { margin: 0 }
+.footer-brand .brand-mark, .footer-brand img { width: 32px; height: 32px }
+.site-footer .newsletter { display: grid; gap: 6px; margin: 0; padding: 0; background: transparent }
+.site-footer .newsletter h3 { margin: 0; font: 600 17px var(--serif) }
+.site-footer .newsletter p { color: #c6dcf0; font-size: 11px }
+.site-footer .newsletter form { margin: 0; gap: 0; flex-wrap: nowrap }
+.site-footer .newsletter input { flex: 1; width: 0; min-width: 0; padding: 8px 10px }
+.site-footer .newsletter button { padding: 8px 12px }
+.footer-bottom { grid-column: 1 / -1; padding-top: 8px }
+@media (max-width: 650px) {
+  .site-footer { grid-template-columns: minmax(0, 1fr) }
+  .footer-bottom { gap: 3px }
+}
+
+.music-chart :is(.song-count,span,small) { color:#e2effa }
+
+.reading-directory {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 52px);
+  max-width: 1064px;
+  margin: auto;
+  padding: 0 28px clamp(48px, 8vw, 96px);
+  color: #f1f7fc;
+}
+.reading-group {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  padding: clamp(28px, 5vw, 56px) 0;
+  border-top: 1px solid #ffffff54;
+}
+.reading-cover { display: block; width: 75%; justify-self: center; height: auto; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 4px }
+.reading-group h2 { margin: 0 0 14px; font: 500 clamp(30px, 4vw, 46px)/1.15 var(--serif) }
+.reading-group p { margin: 8px 0; line-height: 1.65 }
+.reading-group p a, .reading-group h2 a:hover { text-decoration: underline; text-underline-offset: .18em }
+.reading-group nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px }
+.reading-group nav a {
+  padding: 8px 14px;
+  border: 1px solid #ffffff65;
+  border-radius: 24px;
+  background: #10263e73;
+}
+.reading-group nav a:hover, .reading-group nav a:focus-visible { background: #204565 }
+@media (max-width: 680px) {
+  .reading-directory { grid-template-columns: minmax(0, 1fr); gap: 0 }
+  .reading-cover { max-width: 18rem }
+}
