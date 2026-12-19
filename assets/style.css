@@ -217,13 +217,17 @@ body::before {
   content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
   background:linear-gradient(#091d30b8,#091d30bf),url("banff-lake.jpg") center / cover no-repeat;
 }
-/* Cover the largest viewport while mobile browser controls slide away. */
-@media (hover: none) {
-  body::before {
-    bottom: auto;
-    height: 100vh;
-    height: 100lvh;
+/* Paint the scroll surface itself on phones so Safari can extend it at both edges. */
+@media (pointer: coarse) {
+  body {
+    background-color: #091d30;
+    background-image: linear-gradient(#091d30b8,#091d30bf), url("banff-lake.jpg");
+    background-position: center top;
+    background-size: 100% 100%, auto max(100vh, 100vw);
+    background-size: 100% 100%, auto max(100lvh, 100vw);
+    background-repeat: repeat-y;
   }
+  body::before { content: none }
 }
 .home-page :is(.intro,.explore,.quote-band) { color:white; background:transparent }
 .home-page :is(.intro,.explore) :is(.section-kicker,.definition,.intro-copy,.text-link,.section-heading > p) { color:#f1f7fc }
