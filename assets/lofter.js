@@ -5,7 +5,13 @@ dialog.querySelector("button").onclick = () => dialog.close();
 dialog.addEventListener("close", () => frame.removeAttribute("src"));
 dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
 
-for (const lib of document.querySelectorAll(".library")) {
+function setupLibrary(lib) {
+  const previous = lib.querySelector(".filters");
+  const open = previous?.querySelector("details").open || false;
+  const selection = previous?.querySelector("select").value || "";
+  const activeTags = [...(previous?.querySelectorAll('[aria-pressed="true"]') || [])].map(b => [b.parentElement.firstChild.textContent,b.textContent]);
+  previous?.remove();
+
   const input = lib.querySelector("input");
   const shelf = lib.querySelector(".shelf");
   const body = lib.querySelector("tbody");
@@ -97,6 +103,7 @@ for (const lib of document.querySelectorAll(".library")) {
   input.oninput = sort.onchange = update;
   rows.forEach((row,j) => {
     const button = row.querySelector(".expand");
+    if (!button) return;
     button.onclick = () => {
       dialog.querySelector("strong").textContent = values[j][1];
       dialog.querySelector("a").href = button.dataset.page;
@@ -118,4 +125,14 @@ for (const lib of document.querySelectorAll(".library")) {
       dialog.showModal();
     };
   });
+  tools.querySelector("details").open = open;
+  sort.value = selection;
+  for (const [i,tags] of groups) {
+    for (const b of tags.values()) {
+      if (activeTags.some(([label,text]) => label === labels[i] && text === b.textContent))
+        b.setAttribute("aria-pressed","true");
+    }
+  }
+  update();
 }
+for (const lib of document.querySelectorAll(".library")) setupLibrary(lib);

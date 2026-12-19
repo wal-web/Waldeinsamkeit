@@ -1,0 +1,36 @@
+name: Sync Fanfic Trung
+on:
+  schedule:
+    - cron: '17 17 * * 0'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: sync-fanfic
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Read the two Notion tables
+        run: python3 scripts/sync_fanfic.py
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          HAIKYUU_SOURCE_ID: ${{ vars.HAIKYUU_SOURCE_ID }}
+          JJK_SOURCE_ID: ${{ vars.JJK_SOURCE_ID }}
+      - name: Publish the updated reading tracker
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add lofter.html assets/lofter/
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Sync reading tracker from Notion'
+            git push origin HEAD:main
+          fi
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds" >/dev/null

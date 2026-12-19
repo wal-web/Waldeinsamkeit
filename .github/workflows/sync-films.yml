@@ -1,0 +1,52 @@
+name: Sync AI BL episodes
+on:
+  schedule:
+    - cron: '37 18 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: sync-ai-bl
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check three-day interval
+        id: cadence
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || (( $(date -u +%s) / 86400 % 3 == 0 )); then
+            echo 'due=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.cadence.outputs.due == 'true'
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        if: steps.cadence.outputs.due == 'true'
+        with:
+          python-version: '3.12'
+      - if: steps.cadence.outputs.due == 'true'
+        run: python -m pip install yt-dlp==2026.12.12
+      - name: Check official creator channels
+        if: steps.cadence.outputs.due == 'true'
+        id: collect
+        continue-on-error: true
+        run: python scripts/sync_films.py
+      - name: Publish verified additions
+        if: steps.cadence.outputs.due == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! git diff --quiet -- ai-bl.html; then
+            git add ai-bl.html
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update AI BL episodes'
+            git pull --rebase origin main
+            git push origin HEAD:main
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds" >/dev/null
+          fi
+      - name: Report unavailable sources
+        if: steps.collect.outcome == 'failure'
+        run: exit 1

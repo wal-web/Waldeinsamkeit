@@ -350,3 +350,13 @@ body::before {
   .film-directory { grid-template-columns: minmax(0, 1fr) }
   .collection-link { min-height: 60px }
 }
+
+.manga-genres { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+@media (max-width: 800px) {
+  .manga-genres { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+@media (max-width: 480px) {
+  .manga-genres { grid-template-columns: minmax(0, 1fr) }
+  .manga-genres .collection-link { width: 100% }
+}
+.manga-genres p { margin: 8px 0 12px; color: #e2effa; line-height: 1.55 }
