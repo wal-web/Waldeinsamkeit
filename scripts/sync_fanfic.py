@@ -93,6 +93,13 @@ def blocks(parent):
             result.append("<hr>")
         elif kind in ("bookmark", "embed", "link_preview"):
             result.append(link(data["url"], rich(data.get("caption", [])) or escape(data["url"])))
+        elif kind == "file":
+            # Hosted download URLs expire. Link to the attachment on the published page.
+            attachment = data.get("external", {}).get("url") or (
+                PUBLIC + UUID(parent).hex + "#" + UUID(anchor).hex
+            )
+            label = rich(data.get("caption", [])) or escape(data.get("name") or "Mở tệp đính kèm")
+            result.append(link(attachment, label))
         elif kind == "child_page":
             result.append(link(PUBLIC + UUID(anchor).hex, escape(data["title"])))
         elif kind == "toggle":
