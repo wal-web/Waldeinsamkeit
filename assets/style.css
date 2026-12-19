@@ -212,7 +212,14 @@ body:has(.film-panel[open]) { overflow:hidden }
 @media(max-width:760px) { .film-sort-wrap { margin-left:0 } }
 
 /* Shared Banff backdrop */
-body { isolation:isolate }
+body {
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+body > .site-footer { margin-top: auto }
 body::before {
   content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
   background:linear-gradient(#091d30b8,#091d30bf),url("banff-lake.jpg") center / cover no-repeat;
