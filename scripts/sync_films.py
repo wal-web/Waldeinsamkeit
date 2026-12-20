@@ -5,6 +5,7 @@ import json
 import re
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 CARD = re.compile(r'<article class="entry-card" data-film="([^"]+)"[^>]*>.*?</article>', re.S)
@@ -38,6 +39,7 @@ def fetch(url):
 
 def update(card, key, videos):
     count = int(re.search(r'data-count="(\d+)"', card)[1])
+    added = datetime.now(timezone.utc).isoformat(timespec="seconds")
     episodes = {}
     tiktok = key == "rbmk"
     # Count numbers already in the catalogue, including the existing partial MARK episode.
@@ -66,7 +68,7 @@ def update(card, key, videos):
         url = ("https://www.tiktok.com/@emouniverse.us.a/video/" if tiktok
                else "https://www.youtube.com/watch?v=") + vid
         label = (f"Mùa {season} · " if tiktok else "") + f"Tập {n}"
-        episodes.setdefault((season,n), f'<a href="{url}" title="{html.escape(title)}" target="_blank" rel="noopener">{label}</a>')
+        episodes.setdefault((season,n), f'<a data-added="{added}" href="{url}" title="{html.escape(title)}" target="_blank" rel="noopener">{label}</a>')
     if not episodes:
         return card
     addition = '\n'.join(episodes[k] for k in sorted(episodes))
@@ -76,7 +78,7 @@ def update(card, key, videos):
         card = card[:at] + "\n" + addition + card[at:]
     else:
         at = card.rindex("</details>")
-        card = card[:at] + '<p>Tập mới cập nhật</p>\n' + marker + addition + '</div>\n' + card[at:]
+        card = card[:at] + '<p>Tập phim</p>\n' + marker + addition + '</div>\n' + card[at:]
     count += len(episodes)
     card = re.sub(r'data-count="\d+"', f'data-count="{count}"', card, count=1)
     return re.sub(r'(<span class="tag">AI BL · ).*?(</span>)',

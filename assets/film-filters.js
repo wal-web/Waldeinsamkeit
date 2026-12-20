@@ -11,25 +11,18 @@
     if (text) element.textContent = text;
     return element;
   };
-  const watches = ["Chưa chọn","Muốn xem","Đang xem","Đã xem","Đã bỏ"];
-  const ratings = ["Chưa chấm","1 ★","2 ★","3 ★","4 ★","5 ★"];
   const lengths = ["1–5 tập","6–10 tập","11–20 tập","21+ tập"];
-  const labels = {genre:"Genre",trope:"Trope",status:"Status",creator:"Creator",length:"Số tập",country:"Quốc gia",watch:"Tiến độ xem",rating:"Điểm của bạn"};
+  const labels = {genre:"Genre",trope:"Trope",status:"Status",creator:"Creator",length:"Số tập",country:"Quốc gia"};
   const records = Array.from(grid.querySelectorAll("article"), (card, order) => {
     const d = card.dataset;
     const episodes = Number(d.count);
     const title = card.querySelector("h3").textContent;
     const creator = card.querySelector(".dou-author").textContent;
-    const storageKey = "waldeinsamkeit:film:"+d.film;
-    let saved;
-    try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch {}
     const attrs = {
       genre:d.genre.split("|"), trope:d.trope.split("|"), status:[d.status], creator:[creator],
-      length:[lengths[episodes<=5?0:episodes<=10?1:episodes<=20?2:3]], country:[d.country || "Chưa xác định"],
-      watch:[watches.includes(saved?.watch)?saved.watch:watches[0]],
-      rating:[ratings.includes(saved?.rating)?saved.rating:ratings[0]]
+      length:[lengths[episodes<=5?0:episodes<=10?1:episodes<=20?2:3]], country:[d.country || "Chưa xác định"]
     };
-    return {card, order, title, episodes, attrs, storageKey};
+    return {card, order, title, episodes, attrs};
   });
 
   const bar = node("div","film-filters");
@@ -58,7 +51,7 @@
       options.style.right = options.getBoundingClientRect().right > innerWidth-12 ? "0" : "";
     });
     for (const key of keys) {
-      const values = {watch:watches,rating:ratings,length:lengths}[key] ||
+      const values = key === "length" ? lengths :
         [...new Set(records.flatMap(r=>r.attrs[key]))].sort((a,b)=>a.localeCompare(b,"vi"));
       if (keys.length>1) options.append(node("strong","",labels[key]));
       for (const value of values) {
@@ -73,10 +66,10 @@
     }
   }
   for (const key of ["genre","status","trope","creator"]) addMenu(labels[key],[key]);
-  addMenu("Lọc thêm",["length","country","watch","rating"]);
+  addMenu("Lọc thêm",["length","country"]);
   const sort = node("select","film-sort");
   sort.setAttribute("aria-label","Sắp xếp phim");
-  ["Mới thêm","Tên A–Z","Nhiều tập nhất","Ít tập nhất","Điểm cao nhất"].forEach((t,i)=>sort.add(new Option(t,i)));
+  ["Mới thêm","Tên A–Z","Nhiều tập nhất","Ít tập nhất"].forEach((t,i)=>sort.add(new Option(t,i)));
   const sortWrap = node("label","film-sort-wrap");
   const sortText = node("span","film-sort-text","");
   sortText.setAttribute("aria-hidden","true");
@@ -104,27 +97,6 @@
         tags.append(chip);
       }
     }
-    const panel = document.querySelectorAll(".film-panel")[r.order] || r.card;
-    const prefs = node("div","film-prefs");
-    const note=node("small","","Lưu riêng trên trình duyệt này.");
-    for (const [key,values] of [["watch",watches],["rating",ratings]]) {
-      const label=node("label","",labels[key]);
-      const select=node("select","");
-      values.forEach(v=>select.add(new Option(v,v)));
-      select.value=r.attrs[key][0];
-      select.onchange=()=>{
-        r.attrs[key]=[select.value];
-        try {
-          localStorage.setItem(r.storageKey,JSON.stringify({watch:r.attrs.watch[0],rating:r.attrs.rating[0]}));
-        } catch { note.textContent="Trình duyệt không cho lưu. Lựa chọn chỉ có hiệu lực trong lần xem này."; }
-        if (!panel.open) update();
-      };
-      label.append(select);
-      prefs.append(label);
-    }
-    prefs.append(note);
-    panel.querySelector(".film-info > p").after(prefs);
-    panel.addEventListener("close",update);
   }
   function update() {
     sortText.textContent = sort.selectedOptions[0].textContent;
@@ -134,8 +106,7 @@
       (a,b)=>a.order-b.order,
       (a,b)=>a.title.localeCompare(b.title,"vi"),
       (a,b)=>b.episodes-a.episodes,
-      (a,b)=>a.episodes-b.episodes,
-      (a,b)=>ratings.indexOf(b.attrs.rating[0])-ratings.indexOf(a.attrs.rating[0])
+      (a,b)=>a.episodes-b.episodes
     ][sort.selectedIndex];
     const ordered=records.slice().sort(compare);
     const cards=grid.querySelectorAll("article");

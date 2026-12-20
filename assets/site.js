@@ -92,3 +92,71 @@ if (titleSearch && !document.querySelector(".film-grid")) {
   input.addEventListener("input", filterTitles);
   filterTitles();
 }
+
+function setupNotifications() {
+  const nav = document.querySelector(".site-header .main-nav");
+  if (!nav) return;
+  const box = document.createElement("div");
+  box.className = "site-notifications";
+  box.innerHTML = '<button type="button" class="notice-toggle" aria-label="Thông báo" aria-expanded="false" aria-controls="notice-panel"><svg class="notice-bell" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><circle cx="14" cy="5" r="2"/><circle cx="14" cy="22" r="3"/><path d="M14 5.5c-4.2 0-7 3.2-7 7.8 0 3.2-1.1 4.6-2.4 6.1-1 1.2-.4 2.6 1.2 2.6h16.4c1.6 0 2.2-1.4 1.2-2.6-1.3-1.5-2.4-2.9-2.4-6.1 0-4.6-2.8-7.8-7-7.8Z"/></svg><i hidden></i></button><section id="notice-panel" hidden aria-label="Thông báo"><h2>Thông báo</h2><ul></ul></section>';
+  nav.after(box);
+  const button = box.querySelector("button");
+  const badge = box.querySelector("i");
+  const panel = box.querySelector("section");
+  const list = box.querySelector("ul");
+  let seen = new Set();
+  try { seen = new Set(JSON.parse(localStorage.getItem("wal-notices-seen") || "[]")); } catch {}
+  let notices = [];
+  function render() {
+    list.replaceChildren();
+    const unread = notices.filter(item => !seen.has(item.id)).length;
+    badge.hidden = !unread;
+    button.setAttribute("aria-label", unread ? 'Thông báo · ' + unread + ' chưa đọc' : 'Thông báo');
+    for (const item of notices) {
+      const row = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = item.page;
+      const caption = document.createElement("small");
+      caption.textContent = item.section + " · " + new Date(item.time * 1000).toLocaleDateString("vi-VN");
+      link.append(caption, item.text);
+      row.append(link);
+      list.append(row);
+    }
+    if (!notices.length) list.textContent = "Chưa có thông báo.";
+    if (!panel.hidden) {
+      seen = new Set(notices.map(item => item.id));
+      try { localStorage.setItem("wal-notices-seen", JSON.stringify([...seen])); } catch {}
+      badge.hidden = true;
+      button.setAttribute("aria-label", "Thông báo");
+    }
+  }
+  async function refresh() {
+    try {
+      const response = await fetch("assets/updates.json", {cache:"no-cache"});
+      if (!response.ok) throw new Error();
+      notices = await response.json();
+      render();
+    } catch {
+      if (!notices.length) list.textContent = "Chưa tải được thông báo.";
+    }
+  }
+  function close() {
+    panel.hidden = true;
+    button.setAttribute("aria-expanded", "false");
+  }
+  button.onclick = () => {
+    if (!panel.hidden) return close();
+    panel.hidden = false;
+    button.setAttribute("aria-expanded", "true");
+    render();
+    refresh();
+  };
+  document.addEventListener("click", e => { if (!box.contains(e.target)) close(); });
+  box.addEventListener("keydown", e => {
+    if (e.key === "Escape") { close(); button.focus(); }
+  });
+  refresh();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+  setInterval(() => { if (!document.hidden) refresh(); }, 300000);
+}
+setupNotifications();

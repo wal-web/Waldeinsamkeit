@@ -360,3 +360,20 @@ body::before {
   .manga-genres .collection-link { width: 100% }
 }
 .manga-genres p { margin: 8px 0 12px; color: #e2effa; line-height: 1.55 }
+
+.site-header .main-nav { margin-left:auto }
+.site-notifications { position:relative; margin-left:12px; color:#173452 }
+.notice-toggle { position:relative; width:44px; height:44px; background:transparent; border:0; cursor:pointer; font-size:19px }
+.notice-bell { width:24px; height:24px; vertical-align:middle; fill:white; stroke:#173452; stroke-width:1.8; stroke-linejoin:round }
+.notice-toggle i:not([hidden]) { position:absolute; right:7px; top:6px; background:#b92c44; border:2px solid white; border-radius:50%; width:10px; height:10px }
+#notice-panel { position:absolute; right:0; top:100%; z-index:15; width:min(320px,85vw); background:#f7fbff; border:1px solid #bbcede; border-radius:10px; box-shadow:0 10px 30px #10263e33; padding:16px }
+#notice-panel h2 { font-size:1.25rem; margin:0 0 8px; color:#173452 }
+#notice-panel ul { list-style:none; margin:0; padding:0; max-height:min(50vh,360px); overflow:auto }
+#notice-panel a { display:block; padding:9px 4px; border-top:1px solid #d8e4ed; color:#173452; text-decoration:none }
+#notice-panel a:hover, #notice-panel a:focus-visible { text-decoration:underline }
+#notice-panel small { display:block; color:#4a647c }
+.synced-episodes[hidden] { display:none }
+@media(max-width:760px) {
+  .site-header .menu-toggle { margin-left:auto }
+  .site-notifications { margin-left:4px }
+}

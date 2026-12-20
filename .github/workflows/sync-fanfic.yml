@@ -1,7 +1,7 @@
 name: Sync Fanfic Trung
 on:
   schedule:
-    - cron: '17 17 * * 0'
+    - cron: '17 17 * * *'
   workflow_dispatch:
 permissions:
   contents: write

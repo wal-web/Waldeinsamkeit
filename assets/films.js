@@ -1,3 +1,54 @@
+// Move each synced episode into its regular list exactly one day after discovery.
+function groupSyncedEpisodes(info) {
+  const recent = info.querySelector(".synced-episodes");
+  if (!recent) return;
+  const heading = recent.previousElementSibling;
+  heading.textContent = "Tập mới cập nhật";
+  function regroup() {
+    let next = Infinity;
+    for (const link of [...recent.children]) {
+      const remaining = Date.parse(link.dataset.added) + 86400000 - Date.now();
+      if (remaining > 0) {
+        next = Math.min(next, remaining);
+        continue;
+      }
+      const number = Number(link.textContent.match(/Tập (\d+)/)?.[1]);
+      const ranges = [...info.children].filter(el => el.matches("details") &&
+        /^Tập \d+(?:–\d+)?$/.test(el.querySelector("summary")?.textContent.trim()));
+      let target;
+      if (ranges.length) {
+        const start = Math.floor((number - 1) / 10) * 10 + 1;
+        let range = ranges.find(el => Number(el.querySelector("summary").textContent.match(/\d+/)[0]) === start);
+        if (!range) {
+          range = document.createElement("details");
+          range.className = "film-extras";
+          range.innerHTML = '<summary></summary><div class="dou-parts"></div>';
+          info.insertBefore(range, ranges.find(el => parseInt(el.querySelector("summary").textContent.slice(4)) > start) || heading);
+        }
+        target = range.querySelector(".dou-parts");
+        const end = Math.max(number, ...[...target.children].map(el => Number(el.textContent.match(/\d+/)[0])));
+        range.querySelector("summary").textContent = start === end ? "Tập " + start : "Tập " + start + "–" + end;
+      } else {
+        target = [...info.children].find(el => el !== recent && el.matches(".dou-parts") &&
+          [...el.children].some(a => /^(Mùa \d+ · )?Tập \d+/.test(a.textContent.trim())));
+        if (!target) {
+          target = document.createElement("div");
+          target.className = "dou-parts";
+          info.insertBefore(target, heading);
+        }
+      }
+      const order = el => {
+        const match = el.textContent.trim().match(/^(?:Mùa (\d+) · )?Tập (\d+)/);
+        return match ? Number(match[1] || 1) * 1000 + Number(match[2]) : Infinity;
+      };
+      target.insertBefore(link, [...target.children].find(a => order(a) > order(link)) || null);
+    }
+    heading.hidden = recent.hidden = !recent.children.length;
+    if (Number.isFinite(next)) setTimeout(regroup, Math.min(next + 1, 2147483647));
+  }
+  regroup();
+}
+
 const filmGrid = document.querySelector(".film-grid");
 const phoneLayout = matchMedia("(max-width:620px)");
 
@@ -32,6 +83,7 @@ if (typeof HTMLDialogElement !== "undefined" && HTMLDialogElement.prototype.show
     const body = panel.querySelector(".film-info");
     details.replaceWith(trigger);
     body.append(...Array.from(details.children).slice(1));
+    groupSyncedEpisodes(body);
     filmGrid.append(panel);
     const align = () => alignFilmPanel(panel,card);
     trigger.onclick = () => {
@@ -49,4 +101,6 @@ if (typeof HTMLDialogElement !== "undefined" && HTMLDialogElement.prototype.show
       trigger.focus({preventScroll:true});
     });
   });
+} else {
+  filmGrid.querySelectorAll(".film-info").forEach(groupSyncedEpisodes);
 }

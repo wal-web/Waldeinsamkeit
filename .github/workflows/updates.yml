@@ -1,0 +1,40 @@
+name: Update notification feed
+on:
+  push:
+    branches: [main]
+    paths: ['*.html', 'assets/lofter/**', 'assets/replay-data.js', 'assets/music.js', 'scripts/build_updates.py']
+  workflow_run:
+    workflows: ['Sync Fanfic Trung', 'Sync AI BL episodes']
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: notification-feed
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Build and publish feed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git checkout -B feed origin/main
+            python3 scripts/build_updates.py
+            git add assets/updates.json
+            if git diff --cached --quiet; then break; fi
+            git commit -m 'Refresh site notification feed'
+            if git push origin HEAD:main; then break; fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+          done
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds" >/dev/null
