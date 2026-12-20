@@ -1,5 +1,12 @@
 [
   {
+    "id": "9f07f9a8742ed29c85e9800c",
+    "time": 1797781965,
+    "page": "ai-bl.html",
+    "section": "AI BL",
+    "text": "Đã cập nhật nội dung"
+  },
+  {
     "id": "5b0c4965772952813b0ec8ac",
     "time": 1797680203,
     "page": "lofter.html",
@@ -341,12 +348,5 @@
     "page": "ai-bl.html",
     "section": "AI BL",
     "text": "THE RETURN · Tập 8"
-  },
-  {
-    "id": "9ce3773d83b52827bdd54f6d",
-    "time": 1797612248,
-    "page": "ai-bl.html",
-    "section": "AI BL",
-    "text": "THE RETURN · Tập 9"
   }
 ]
