@@ -1,5 +1,12 @@
 [
   {
+    "id": "0ed8ecb06b621d763abea504",
+    "time": 1797951172,
+    "page": "ai-bl.html",
+    "section": "AI BL",
+    "text": "CLOSE QUARTERS · Tập 10"
+  },
+  {
     "id": "9400646645b7b4bd771b9eb1",
     "time": 1797951100,
     "page": "ai-bl.html",
@@ -341,12 +348,5 @@
     "page": "ai-bl.html",
     "section": "AI BL",
     "text": "THE RETURN · Tập 3"
-  },
-  {
-    "id": "9539db3c86e57f45f946e628",
-    "time": 1797612248,
-    "page": "ai-bl.html",
-    "section": "AI BL",
-    "text": "THE RETURN · Tập 4"
   }
 ]
