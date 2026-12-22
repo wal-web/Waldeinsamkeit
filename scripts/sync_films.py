@@ -3,10 +3,14 @@ import argparse
 import html
 import json
 import re
-import subprocess
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+from html.parser import HTMLParser
+from urllib.error import HTTPError
+from urllib.parse import urlencode, urlsplit
+from urllib.request import Request, urlopen
 
 CARD = re.compile(r'<article class="entry-card" data-film="([^"]+)"[^>]*>.*?</article>', re.S)
 NAMES = {
@@ -24,24 +28,78 @@ NUMBER = re.compile(r'(?:\b(?:episode|ep|tập)\s*[.#:-]?\s*0*(\d{1,3})\b|(?<!\d
 SEASON = re.compile(r'\b(?:season|s)\s*(\d+)\b', re.I)
 
 
+def youtube_api(resource, params):
+    key = os.environ.get("YOUTUBE_API_KEY")
+    if not key:
+        raise ValueError("Missing YOUTUBE_API_KEY")
+    request = Request("https://www.googleapis.com/youtube/v3/" + resource + "?" + urlencode(params),
+                      headers={"X-Goog-Api-Key": key})
+    try:
+        with urlopen(request, timeout=18) as response:
+            return json.load(response)
+    except HTTPError as error:
+        raise RuntimeError(f"YouTube {resource}: HTTP {error.code}") from error
+
+
 def fetch(url):
-    cmd = [sys.executable, "-m", "yt_dlp", "--flat-playlist", "--dump-single-json",
-           "--playlist-end", "100", "--socket-timeout", "18", "--retries", "1", url]
-    run = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
-    if run.returncode:
-        raise RuntimeError(run.stderr.strip().splitlines()[-1][:320] if run.stderr.strip() else "no response")
-    entries = json.loads(run.stdout).get("entries")
+    path = urlsplit(url).path.strip("/")
+    if path.startswith("@"):
+        lookup = {"forHandle": path}
+    elif path.startswith("channel/"):
+        lookup = {"id": path.split("/", 1)[1]}
+    else:
+        raise ValueError(f"Unsupported YouTube channel path: {path}")
+    channels = youtube_api("channels", {"part": "contentDetails", **lookup})
+    if not channels.get("items"):
+        raise ValueError(f"YouTube channel not found: {path}")
+    uploads = channels["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+    params = {"part": "snippet", "playlistId": uploads, "maxResults": 50}
+    entries = []
+    for _ in range(2):  # Match the catalogue's existing 100-upload window.
+        page = youtube_api("playlistItems", params)
+        for item in page.get("items", []):
+            snippet = item["snippet"]
+            entries.append({"id": snippet["resourceId"]["videoId"], "title": snippet["title"]})
+        if not page.get("nextPageToken"):
+            break
+        params["pageToken"] = page["nextPageToken"]
     if not entries:
-        raise ValueError("empty source")
+        raise ValueError(f"Empty uploads playlist: {path}")
     return entries
 
 
-def update(card, key, videos):
+class ReturnIndex(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.episodes = {}
+
+    def handle_starttag(self, tag, attrs):
+        if tag != "a":
+            return
+        href = dict(attrs).get("href") or ""
+        match = re.fullmatch(r"/episodes/(\d+)-[a-z0-9-]+/?", href)
+        if match:
+            self.episodes[int(match[1])] = "https://thelastcamelot.com" + href
+
+
+def fetch_return_index():
+    with urlopen("https://thelastcamelot.com/episodes", timeout=25) as response:
+        parser = ReturnIndex()
+        parser.feed(response.read().decode("utf-8"))
+    if not parser.episodes:
+        raise ValueError("No episode links in The Last Camelot index")
+    return parser.episodes
+
+
+def update(card, key, videos, website=None):
     count = int(re.search(r'data-count="(\d+)"', card)[1])
     added = datetime.now(timezone.utc).isoformat(timespec="seconds")
     episodes = {}
     # Count numbers already in the catalogue, including the existing partial MARK episode.
     known = {int(n) for n in re.findall(r'>Tập (\d+)(?:<| ·)', card)}
+    for n, url in (website or {}).items():
+        if n not in known:
+            episodes[n] = (url, f"THE RETURN | EPISODE {n}")
     for video in videos:
         if not video:
             continue
@@ -57,14 +115,22 @@ def update(card, key, videos):
         n = int(next(v for v in numbers[0] if v))
         season_match = SEASON.search(title)
         season = int(season_match[1]) if season_match else 1
-        if season != 1 or n in known or (key == "the-return" and n <= 34):
+        if season != 1:
             continue
         url = "https://www.youtube.com/watch?v=" + vid
-        label = f"Tập {n}"
-        episodes.setdefault((season,n), f'<a data-added="{added}" href="{url}" title="{html.escape(title)}" target="_blank" rel="noopener">{label}</a>')
+        if n in known:
+            if key == "the-return":
+                # Change only the destination, preserving the original discovery time.
+                pattern = rf'href="https://thelastcamelot\.com/episodes/[^"]+"(?=[^>]*>Tập {n}</a>)'
+                card = re.sub(pattern, f'href="{url}"', card, count=1)
+            continue
+        episodes[n] = (url, title)
     if not episodes:
         return card
-    addition = '\n'.join(episodes[k] for k in sorted(episodes))
+    links = []
+    for n, (url, title) in sorted(episodes.items()):
+        links.append(f'<a data-added="{added}" href="{url}" title="{html.escape(title)}" target="_blank" rel="noopener">Tập {n}</a>')
+    addition = '\n'.join(links)
     marker = '<div class="dou-parts synced-episodes">'
     if marker in card:
         at = card.index("</div>", card.index(marker))
@@ -90,14 +156,21 @@ def main():
         if key not in NAMES:
             return card
         url = html.unescape(re.search(r'class="dou-author"[^>]*>\s*<a[^>]+href="([^"]+)"', card)[1])
-        url = url.rstrip("/") + "/videos"
+        website = {}
+        if key == "the-return":
+            try:
+                website = fetch_return_index()
+            except (OSError, ValueError) as error:
+                failures.append("The Last Camelot website")
+                print(f"The Last Camelot website: {error}", flush=True)
         try:
-            result = update(card, key, fetch(url))
-        except (RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
+            videos = fetch(url)
+        except (RuntimeError, ValueError, OSError, KeyError) as error:
             print(f"{key}: {error}", flush=True)
             failures.append(key)
-            return card
-        print(f"{key}: {'new episodes' if result != card else 'no new matches'}", flush=True)
+            videos = []
+        result = update(card, key, videos, website)
+        print(f"{key}: {'episode updates' if result != card else 'no new matches'}", flush=True)
         return result
     result = CARD.sub(sync, original)
     if not args.check and result != original:
