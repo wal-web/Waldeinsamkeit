@@ -32,7 +32,9 @@ jobs:
         run: |
           if ! git diff --quiet -- ai-bl.html; then
             git add ai-bl.html
-            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update AI BL episodes'
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Update AI BL episodes'
             git pull --rebase origin main
             git push origin HEAD:main
             gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds" >/dev/null
