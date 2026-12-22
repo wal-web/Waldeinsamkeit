@@ -10,7 +10,6 @@ from pathlib import Path
 
 CARD = re.compile(r'<article class="entry-card" data-film="([^"]+)"[^>]*>.*?</article>', re.S)
 NAMES = {
-    "rbmk": r"royal blood (?:and|&) mafia knight|\brbmk\b",
     "mark": r"\bmark\b|표적",
     "offrame": r"\boff\s*frame\b",
     "brake-one": r"\bbrake\s*one\b",
@@ -41,16 +40,14 @@ def update(card, key, videos):
     count = int(re.search(r'data-count="(\d+)"', card)[1])
     added = datetime.now(timezone.utc).isoformat(timespec="seconds")
     episodes = {}
-    tiktok = key == "rbmk"
     # Count numbers already in the catalogue, including the existing partial MARK episode.
     known = {int(n) for n in re.findall(r'>Tập (\d+)(?:<| ·)', card)}
-    known_keys = {(int(s), int(n)) for s,n in re.findall(r'>Mùa (\d+) · Tập (\d+)<', card)}
     for video in videos:
         if not video:
             continue
         title = video.get("title") or ""
         vid = str(video.get("id") or "")
-        if not re.fullmatch(r'\d{10,24}' if tiktok else r'[\w-]{11}', vid, flags=re.ASCII):
+        if not re.fullmatch(r'[\w-]{11}', vid, flags=re.ASCII):
             continue
         if vid in card or not re.search(NAMES[key], title, re.I) or EXTRA.search(title):
             continue
@@ -60,14 +57,10 @@ def update(card, key, videos):
         n = int(next(v for v in numbers[0] if v))
         season_match = SEASON.search(title)
         season = int(season_match[1]) if season_match else 1
-        if tiktok:
-            if not season_match or (season <= 2 and n <= 52) or (season,n) in known_keys:
-                continue
-        elif season != 1 or n in known or (key == "the-return" and n <= 34):
+        if season != 1 or n in known or (key == "the-return" and n <= 34):
             continue
-        url = ("https://www.tiktok.com/@emouniverse.us.a/video/" if tiktok
-               else "https://www.youtube.com/watch?v=") + vid
-        label = (f"Mùa {season} · " if tiktok else "") + f"Tập {n}"
+        url = "https://www.youtube.com/watch?v=" + vid
+        label = f"Tập {n}"
         episodes.setdefault((season,n), f'<a data-added="{added}" href="{url}" title="{html.escape(title)}" target="_blank" rel="noopener">{label}</a>')
     if not episodes:
         return card
@@ -94,11 +87,10 @@ def main():
     failures = []
     def sync(match):
         card, key = match[0], match[1]
-        url = html.unescape(re.search(r'class="dou-author"[^>]*>\s*<a[^>]+href="([^"]+)"', card)[1])
-        if not key in NAMES:
+        if key not in NAMES:
             return card
-        if key != "rbmk":
-            url = url.rstrip("/") + "/videos"
+        url = html.unescape(re.search(r'class="dou-author"[^>]*>\s*<a[^>]+href="([^"]+)"', card)[1])
+        url = url.rstrip("/") + "/videos"
         try:
             result = update(card, key, fetch(url))
         except (RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
