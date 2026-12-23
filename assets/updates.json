@@ -1,5 +1,12 @@
 [
   {
+    "id": "9f00da561a38487a79ed9973",
+    "time": 1798029265,
+    "page": "ao3.html",
+    "section": "AO3",
+    "text": "Đã cập nhật nội dung"
+  },
+  {
     "id": "35d52ee483e5d3263b4b7999",
     "time": 1798029065,
     "page": "ao3.html",
@@ -341,12 +348,5 @@
     "page": "ai-bl.html",
     "section": "AI BL",
     "text": "THE RETURN · Tập 1"
-  },
-  {
-    "id": "4f61cecd0a5a3c54ddf30d37",
-    "time": 1797612248,
-    "page": "ai-bl.html",
-    "section": "AI BL",
-    "text": "THE RETURN · Tập 2"
   }
 ]
