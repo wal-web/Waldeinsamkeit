@@ -377,3 +377,12 @@ body::before {
   .site-header .menu-toggle { margin-left:auto }
   .site-notifications { margin-left:4px }
 }
+
+.ao3-tab select { max-width:100%; margin:0 8px; padding:8px 12px; border:1px solid var(--line); border-radius:6px; font:inherit; color:var(--navy); background:white }
+.ao3-sheet .library { margin-top:20px }
+.ao3-sheet.tracker table { min-width:100% }
+.ao3-sheet.tracker th { width:112px }
+.ao3-sheet.tracker th.sheet-title { width:245px }
+.ao3-sheet.tracker th.sheet-notes { width:340px }
+.ao3-sheet.tracker td:nth-child(n) { width:auto; max-width:none; font-weight:normal }
+.ao3-sheet.tracker td.sheet-title { font-weight:600 }

@@ -44,7 +44,7 @@ def entries(markup):
 
 def main():
     feed = []
-    paths = ["*.html", "assets/replay-data.js", "assets/music.js"]
+    paths = ["*.html", "assets/replay-data.js", "assets/music.js", "assets/ao3.json"]
     history = git("log", "--first-parent", "-60", "--format=%H %ct", "--", *paths)
     for line in history.splitlines():
         commit, timestamp = line.split()
@@ -52,7 +52,10 @@ def main():
         pages = {p for p in changes if "/" not in p and p.endswith(".html")}
         related = {}
         for path in changes:
-            if path.startswith("assets/lofter/") or path in paths[1:]:
+            if path == "assets/ao3.json":
+                related["ao3.html"] = True
+                pages.add("ao3.html")
+            elif path.startswith("assets/lofter/") or path in paths[1:]:
                 page = "lofter.html" if path.startswith("assets/lofter/") else "music.html"
                 related[page] = True
                 pages.add(page)

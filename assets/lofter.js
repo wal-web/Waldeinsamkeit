@@ -1,9 +1,11 @@
 const fold = s => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"").replaceAll("đ","d");
 const dialog = document.querySelector("#reader");
-const frame = dialog.querySelector("iframe");
-dialog.querySelector("button").onclick = () => dialog.close();
-dialog.addEventListener("close", () => frame.removeAttribute("src"));
-dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
+const frame = dialog?.querySelector("iframe");
+if (dialog) {
+  dialog.querySelector("button").onclick = () => dialog.close();
+  dialog.addEventListener("close", () => frame.removeAttribute("src"));
+  dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
+}
 
 function setupLibrary(lib) {
   const previous = lib.querySelector(".filters");
@@ -23,6 +25,33 @@ function setupLibrary(lib) {
   tools.innerHTML = '<details><summary>Lọc theo tag</summary><div></div></details><select aria-label="Sắp xếp"><option value="">Thứ tự gốc</option></select><button type="button">Đặt lại</button>';
   shelf.before(tools);
   const sort = tools.querySelector("select");
+  const multiSort = lib.hasAttribute("data-sheet");
+  const priorities = [];
+  const collator = new Intl.Collator("vi", {numeric:true});
+  function setPriority(level, value) {
+    if (value) priorities[level] = value;
+    else priorities.splice(level, 1);
+    tools.querySelectorAll(".sort-next").forEach(control => control.remove());
+    const controls = [sort];
+    for (let n = 1; n <= priorities.length && n < heads.length; n++) {
+      const control = sort.cloneNode(true);
+      control.className = "sort-next";
+      control.options[0].text = n < priorities.length ? "Bỏ cấp này" : "Rồi theo…";
+      control.setAttribute("aria-label", "Sắp xếp cấp " + (n + 1));
+      control.onchange = () => setPriority(n, control.value);
+      controls[n - 1].after(control);
+      controls.push(control);
+    }
+    controls.forEach((control, n) => {
+      control.value = priorities[n] || "";
+      for (const option of control.options) {
+        const col = parseInt(option.value, 10);
+        option.disabled = priorities.some((v, j) => j !== n && parseInt(v, 10) === col);
+      }
+    });
+    controls[Math.min(level, controls.length - 1)].focus();
+    update();
+  }
   const groups = new Map();
   const values = rows.map(row => [...row.cells].map(cell => {
     const copy = cell.cloneNode(true);
@@ -33,10 +62,17 @@ function setupLibrary(lib) {
     sort.add(new Option(labels[i]+" ↑",i+"a"));
     sort.add(new Option(labels[i]+" ↓",i+"d"));
     head.querySelector("button").onclick = () => {
+      if (multiSort) {
+        const level = priorities.findIndex(v => parseInt(v, 10) === i);
+        const current = priorities[level];
+        setPriority(level < 0 ? priorities.length : level, current === i+"a" ? i+"d" : current === i+"d" ? "" : i+"a");
+        head.querySelector("button").focus();
+        return;
+      }
       sort.value = sort.value === i+"a" ? i+"d" : sort.value === i+"d" ? "" : i+"a";
       update();
     };
-    if (![0,2,3,4,6,7,8].includes(i)) return;
+    if (lib.hasAttribute("data-sheet") ? !head.hasAttribute("data-tag") : ![0,2,3,4,6,7,8].includes(i)) return;
     const group = document.createElement("fieldset");
     const legend = document.createElement("legend");
     legend.textContent = labels[i];
@@ -58,7 +94,7 @@ function setupLibrary(lib) {
         tags.set(value,button);
         group.append(button);
       }
-      if (pill) {
+      if (pill && !pill.querySelector("a")) {
         const chip = tags.get(value).cloneNode(true);
         chip.onclick = () => tags.get(value).click();
         pill.replaceWith(chip);
@@ -86,21 +122,32 @@ function setupLibrary(lib) {
     lib.querySelector("p").hidden = count !== 0;
     heads.forEach(h => h.removeAttribute("aria-sort"));
     const order = rows.map((_,i) => i);
-    if (sort.value) {
-      const i = parseInt(sort.value,10);
-      const asc = sort.value.endsWith("a");
-      heads[i].setAttribute("aria-sort",asc?"ascending":"descending");
-      order.sort((a,b) => (asc?1:-1)*values[a][i].localeCompare(values[b][i],"vi",{numeric:true}));
+    const rules = (multiSort ? priorities : [sort.value]).filter(Boolean).map(v => ({
+      column: parseInt(v, 10), direction: v.endsWith("a") ? 1 : -1
+    }));
+    if (rules.length) {
+      heads[rules[0].column].setAttribute("aria-sort", rules[0].direction === 1 ? "ascending" : "descending");
+      order.sort((a,b) => {
+        for (const {column, direction} of rules) {
+          const result = collator.compare(values[a][column], values[b][column]);
+          if (result) return direction * result;
+        }
+        return a - b;
+      });
     }
     body.append(...order.map(i => rows[i]));
     shelf.scrollTop = 0;
   }
   tools.querySelector(":scope > button").onclick = () => {
     input.value = sort.value = "";
+    priorities.length = 0;
+    tools.querySelectorAll(".sort-next").forEach(control => control.remove());
+    for (const option of sort.options) option.disabled = false;
     tools.querySelectorAll(".pill").forEach(b => b.setAttribute("aria-pressed","false"));
     update();
   };
-  input.oninput = sort.onchange = update;
+  input.oninput = update;
+  sort.onchange = multiSort ? () => setPriority(0, sort.value) : update;
   rows.forEach((row,j) => {
     const button = row.querySelector(".expand");
     if (!button) return;

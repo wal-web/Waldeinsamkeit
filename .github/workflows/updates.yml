@@ -2,9 +2,9 @@ name: Update notification feed
 on:
   push:
     branches: [main]
-    paths: ['*.html', 'assets/lofter/**', 'assets/replay-data.js', 'assets/music.js', 'scripts/build_updates.py']
+    paths: ['*.html', 'assets/lofter/**', 'assets/replay-data.js', 'assets/music.js', 'assets/ao3.json', 'scripts/build_updates.py']
   workflow_run:
-    workflows: ['Sync Fanfic Trung', 'Sync AI BL episodes']
+    workflows: ['Sync Fanfic Trung', 'Sync AI BL episodes', 'Sync AO3 workbook']
     types: [completed]
   workflow_dispatch:
 permissions:
