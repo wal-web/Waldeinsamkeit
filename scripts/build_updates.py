@@ -22,7 +22,7 @@ def source(revision, path):
     return result.stdout if result.returncode == 0 else ""
 
 
-def entries(markup):
+def entries(markup, destinations=None):
     items = {}
     for card in re.findall(r"<article\b[^>]*>.*?</article>", markup, re.S):
         title = re.search(r"<h3\b[^>]*>(.*?)</h3>", card, re.S)
@@ -30,9 +30,16 @@ def entries(markup):
             continue
         name = plain(title[1])
         items[name] = name
-        if 'data-film="' in card:
-            for label in re.findall(r'>(\s*(?:Mùa \d+ · )?Tập \d+(?: · [^<]*)?)</a>', card):
-                items[name, label.strip()] = f"{name} · {label.strip()}"
+        film = re.search(r'data-film="([a-z0-9-]+)"', card)
+        if film:
+            target = "ai-bl.html?film=" + film[1]
+            if destinations is not None:
+                destinations[name] = target
+            for label in re.findall(r'>(\s*(?:Mùa \d+ · |How We Got Here · )?Tập \d+(?: · [^<]*)?)</a>', card):
+                text = f"{name} · {label.strip()}"
+                items[name, label.strip()] = text
+                if destinations is not None:
+                    destinations[text] = target
     for row in re.findall(r"<tr>(.*?)</tr>", markup, re.S):
         cells = re.findall(r"<td>(.*?)</td>", row, re.S)
         if len(cells) > 1 and (page := re.search(r'data-page="([^"]+)"', cells[1])):
@@ -70,7 +77,8 @@ def main():
                 return match[1] if match else ""
             before = content(source(commit + "^", page))
             after = content(new)
-            old_items, new_items = entries(before), entries(after)
+            destinations = {}
+            old_items, new_items = entries(before), entries(after, destinations)
             additions = new_items.keys() - old_items.keys()
             labels = [label for key, label in new_items.items() if key in additions
                       and not (isinstance(key, tuple) and key[0] in additions)]
@@ -79,7 +87,7 @@ def main():
                 labels = ["Đã cập nhật nội dung"]
             for label in dict.fromkeys(labels):
                 uid = hashlib.sha256(f"{commit}/{page}/{label}".encode()).hexdigest()[:24]
-                feed.append(dict(id=uid, time=int(timestamp), page=page, section=section, text=label))
+                feed.append(dict(id=uid, time=int(timestamp), page=destinations.get(label, page), section=section, text=label))
         if len(feed) >= 50:
             break
     Path("assets/updates.json").write_text(json.dumps(feed[:50], ensure_ascii=False, indent=2) + "\n")

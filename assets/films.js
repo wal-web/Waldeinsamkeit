@@ -104,3 +104,15 @@ if (typeof HTMLDialogElement !== "undefined" && HTMLDialogElement.prototype.show
 } else {
   filmGrid.querySelectorAll(".film-info").forEach(groupSyncedEpisodes);
 }
+
+// Notification links can be opened from any page, including the film catalogue.
+const requestedFilm = new URLSearchParams(location.search).get("film");
+if (requestedFilm) {
+  const card = [...filmGrid.querySelectorAll("[data-film]")].find(item => item.dataset.film === requestedFilm);
+  if (card) {
+    card.scrollIntoView({block:"center"});
+    const trigger = card.querySelector(".film-trigger");
+    if (trigger) trigger.click();
+    else card.querySelector("details").open = true;
+  }
+}
