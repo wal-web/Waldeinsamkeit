@@ -1,5 +1,12 @@
 [
   {
+    "id": "519d669db25656a5a9a69c60",
+    "time": 1798209822,
+    "page": "ao3.html",
+    "section": "AO3",
+    "text": "Đã cập nhật nội dung"
+  },
+  {
     "id": "2878dc15c591c41802d0d8eb",
     "time": 1798154089,
     "page": "ai-bl.html?film=the-return",
@@ -341,12 +348,5 @@
     "page": "ai-bl.html?film=brake-one",
     "section": "AI BL",
     "text": "Brake ONE · Tập 3 · Next"
-  },
-  {
-    "id": "b90f1cf7ebc5e8a05d034719",
-    "time": 1797612248,
-    "page": "ai-bl.html?film=brake-one",
-    "section": "AI BL",
-    "text": "Brake ONE · Tập 4 · Tie"
   }
 ]
