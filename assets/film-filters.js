@@ -20,7 +20,7 @@
     const creator = card.querySelector(".dou-author").textContent;
     const attrs = {
       genre:d.genre.split("|"), trope:d.trope.split("|"), status:[d.status], creator:[creator],
-      length:[lengths[episodes<=5?0:episodes<=10?1:episodes<=20?2:3]], country:[d.country || "Chưa xác định"]
+      length:Number.isFinite(episodes)?[lengths[episodes<=5?0:episodes<=10?1:episodes<=20?2:3]]:[], country:[d.country || "Chưa xác định"]
     };
     return {card, order, title, episodes, attrs};
   });
@@ -105,8 +105,8 @@
     const compare = [
       (a,b)=>a.order-b.order,
       (a,b)=>a.title.localeCompare(b.title,"vi"),
-      (a,b)=>b.episodes-a.episodes,
-      (a,b)=>a.episodes-b.episodes
+      (a,b)=>(b.episodes || 0)-(a.episodes || 0),
+      (a,b)=>(a.episodes || Infinity)-(b.episodes || Infinity)
     ][sort.selectedIndex];
     const ordered=records.slice().sort(compare);
     const cards=grid.querySelectorAll("article");

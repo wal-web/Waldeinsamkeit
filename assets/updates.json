@@ -1,5 +1,33 @@
 [
   {
+    "id": "film-love-at-first-lie-added",
+    "time": 1798276444,
+    "page": "ai-bl.html?film=love-at-first-lie",
+    "section": "AI BL",
+    "text": "Love At First Lie"
+  },
+  {
+    "id": "film-dukes-substitute-groom-added",
+    "time": 1798276384,
+    "page": "ai-bl.html?film=dukes-substitute-groom",
+    "section": "AI BL",
+    "text": "The Duke's Substitute Groom"
+  },
+  {
+    "id": "film-amnesiac-rival-added",
+    "time": 1798276260,
+    "page": "ai-bl.html?film=amnesiac-rival",
+    "section": "AI BL",
+    "text": "Fooling My Amnesiac Rival Into Being My Sub"
+  },
+  {
+    "id": "film-crown-prince-added",
+    "time": 1798276217,
+    "page": "ai-bl.html?film=crown-prince",
+    "section": "AI BL",
+    "text": "A Rhapsody for the Crown Prince"
+  },
+  {
     "id": "b799fdf369139dffad8ab1a8",
     "time": 1798240307,
     "page": "ai-bl.html?film=the-return",
@@ -320,33 +348,5 @@
     "page": "music.html",
     "section": "MUSIC",
     "text": "Đã cập nhật nội dung"
-  },
-  {
-    "id": "8692701deb04a10b86d68eee",
-    "time": 1797612248,
-    "page": "ai-bl.html?film=mark",
-    "section": "AI BL",
-    "text": "MARK"
-  },
-  {
-    "id": "a95f61ac15d0c8e5792eb386",
-    "time": 1797612248,
-    "page": "ai-bl.html?film=offrame",
-    "section": "AI BL",
-    "text": "OFFRAME"
-  },
-  {
-    "id": "3e42173c3e4047793f619e71",
-    "time": 1797612248,
-    "page": "ai-bl.html?film=brake-one",
-    "section": "AI BL",
-    "text": "Brake ONE · Tập 1 · LOSER"
-  },
-  {
-    "id": "32aa31b22c59721441cb9801",
-    "time": 1797612248,
-    "page": "ai-bl.html?film=brake-one",
-    "section": "AI BL",
-    "text": "Brake ONE · Tập 2 · Thỏa thuận"
   }
 ]
