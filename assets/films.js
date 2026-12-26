@@ -128,10 +128,11 @@ if (lockedFilm) {
     }
     const button = lockedFilm.querySelector("button");
     button.disabled = true;
+    status.textContent = "Đang mở danh sách tập…";
     const bytes = value => Uint8Array.from(atob(value), ch => ch.charCodeAt(0));
     try {
       const input = lockedFilm.querySelector("input");
-      const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(input.value), "PBKDF2", false, ["deriveKey"]);
+      const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(input.value.trim()), "PBKDF2", false, ["deriveKey"]);
       const key = await crypto.subtle.deriveKey(
         {name:"PBKDF2", salt:bytes(lockedFilm.dataset.salt), iterations:600000, hash:"SHA-256"},
         material, {name:"AES-GCM", length:256}, false, ["decrypt"]
@@ -149,7 +150,11 @@ if (lockedFilm) {
         list.append(link);
       });
       input.value = "";
-      lockedFilm.replaceWith(list);
+      const heading = document.createElement("h3");
+      heading.textContent = "Danh sách tập Alex Cole";
+      heading.tabIndex = -1;
+      lockedFilm.replaceWith(heading, list);
+      heading.focus();
     } catch {
       status.textContent = "Mật khẩu chưa đúng. Thử lại nhé.";
     } finally {

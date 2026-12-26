@@ -70,6 +70,7 @@
   object-fit:cover;
   object-position:center 12%;
 }
+.film-grid [data-film="alex-cole"] img { object-fit:cover; object-position:center }
 .film-grid [data-film="rbmk"] img { object-fit:cover; object-position:center 22% }
 .film-grid .entry-copy h3 { font-size:23px; line-height:1.4; margin:6px 0 }
 .film-grid .entry-card h3 a:hover { text-decoration:underline }
