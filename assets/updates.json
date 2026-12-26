@@ -1,5 +1,12 @@
 [
   {
+    "id": "7ee86ac01d2b2c2cd1d36110",
+    "time": 1798298950,
+    "page": "ai-bl.html",
+    "section": "AI BL",
+    "text": "Đã cập nhật nội dung"
+  },
+  {
     "id": "04cb049721332ef8931425fb",
     "time": 1798298749,
     "page": "ai-bl.html?film=alex-cole",
@@ -340,13 +347,6 @@
     "time": 1797614239,
     "page": "music.html",
     "section": "MUSIC",
-    "text": "Đã cập nhật nội dung"
-  },
-  {
-    "id": "6a84057daae5304b309d6162",
-    "time": 1797614239,
-    "page": "phim.html",
-    "section": "Phim",
     "text": "Đã cập nhật nội dung"
   }
 ]
