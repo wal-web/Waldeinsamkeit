@@ -1,5 +1,12 @@
 [
   {
+    "id": "1b033bc433d86c9a26368cb4",
+    "time": 1798411123,
+    "page": "ai-bl.html?film=the-return",
+    "section": "AI BL",
+    "text": "THE RETURN · Tập 43"
+  },
+  {
     "id": "d7703d0b18f33331aecb9525",
     "time": 1798350176,
     "page": "ai-bl.html",
@@ -341,12 +348,5 @@
     "page": "yaoi.html",
     "section": "Yaoi",
     "text": "Đã cập nhật nội dung"
-  },
-  {
-    "id": "1aeaa98f44d0a196b6a33031",
-    "time": 1797614239,
-    "page": "ai-bl.html?film=rbmk",
-    "section": "AI BL",
-    "text": "Royal Blood & Mafia Knight"
   }
 ]
