@@ -391,3 +391,24 @@ body::before {
 .ao3-sheet.tracker th.sheet-notes { width:340px }
 .ao3-sheet.tracker td:nth-child(n) { width:auto; max-width:none; font-weight:normal }
 .ao3-sheet.tracker td.sheet-title { font-weight:600 }
+
+.locked-film {
+  display: grid;
+  gap: .7rem;
+  margin: 0 18px 18px;
+  padding: clamp(14px, 3vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--ice);
+  color: var(--navy);
+}
+.locked-film label { font-weight: 650 }
+.password-field { display: flex; align-items: stretch; background: white; border: 1px solid #8aa5bb; border-radius: 7px }
+.password-field:focus-within { outline: 2px solid var(--navy); outline-offset: 2px }
+.password-field input { flex: 1; min-width: 0; width: 100%; padding: 10px; border: 0; border-radius: inherit; font: inherit; font-size: 16px }
+.locked-film button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 6px; font: inherit; font-weight: 600; cursor: pointer }
+.locked-film .password-toggle { flex: none; background: transparent; color: var(--navy); font-size: .83rem }
+.locked-film button[type="submit"] { background: var(--navy); color: white }
+.locked-film button:disabled { opacity: .7; cursor: wait }
+.locked-film [role="status"] { margin: 0 }
+.locked-film [role="status"]:empty { display: none }

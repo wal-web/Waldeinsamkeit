@@ -119,6 +119,17 @@ if (requestedFilm) {
 
 const lockedFilm = document.querySelector(".locked-film");
 if (lockedFilm) {
+  const input = lockedFilm.querySelector("input");
+  const toggle = lockedFilm.querySelector(".password-toggle");
+  toggle.addEventListener("click", () => {
+    const reveal = input.type === "password";
+    input.type = reveal ? "text" : "password";
+    toggle.textContent = reveal ? "Ẩn mật khẩu" : "Hiện mật khẩu";
+  });
+  lockedFilm.closest("dialog")?.addEventListener("close", () => {
+    input.type = "password";
+    toggle.textContent = "Hiện mật khẩu";
+  });
   lockedFilm.addEventListener("submit", async event => {
     event.preventDefault();
     const status = lockedFilm.querySelector('[role="status"]');
@@ -126,12 +137,11 @@ if (lockedFilm) {
       status.textContent = "Vui lòng mở trang bằng HTTPS để mở khóa.";
       return;
     }
-    const button = lockedFilm.querySelector("button");
+    const button = lockedFilm.querySelector('button[type="submit"]');
     button.disabled = true;
     status.textContent = "Đang mở danh sách tập…";
     const bytes = value => Uint8Array.from(atob(value), ch => ch.charCodeAt(0));
     try {
-      const input = lockedFilm.querySelector("input");
       const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(input.value.trim()), "PBKDF2", false, ["deriveKey"]);
       const key = await crypto.subtle.deriveKey(
         {name:"PBKDF2", salt:bytes(lockedFilm.dataset.salt), iterations:600000, hash:"SHA-256"},
