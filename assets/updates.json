@@ -1,5 +1,12 @@
 [
   {
+    "id": "fa60ff3e6ed2addd4adc10d2",
+    "time": 1798588497,
+    "page": "ai-bl.html?film=brake-one",
+    "section": "AI BL",
+    "text": "Brake ONE · Tập 8"
+  },
+  {
     "id": "e605ddc24c5d8bbd3b69a1f3",
     "time": 1798509892,
     "page": "ai-bl.html?film=the-return",
@@ -340,13 +347,6 @@
     "time": 1797643245,
     "page": "truyen-tranh.html",
     "section": "Truyện Tranh",
-    "text": "Đã cập nhật nội dung"
-  },
-  {
-    "id": "eb5f6b1e1aca9f9fbdf39a15",
-    "time": 1797643245,
-    "page": "truyen.html",
-    "section": "Truyện",
     "text": "Đã cập nhật nội dung"
   }
 ]
