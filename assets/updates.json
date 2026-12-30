@@ -1,5 +1,12 @@
 [
   {
+    "id": "c76d8d34cf2aff8e614eafea",
+    "time": 1798675171,
+    "page": "ai-bl.html?film=the-return",
+    "section": "AI BL",
+    "text": "THE RETURN · Tập 45"
+  },
+  {
     "id": "fa60ff3e6ed2addd4adc10d2",
     "time": 1798588497,
     "page": "ai-bl.html?film=brake-one",
@@ -340,13 +347,6 @@
     "time": 1797643245,
     "page": "truyen-chu.html",
     "section": "Truyện Chữ",
-    "text": "Đã cập nhật nội dung"
-  },
-  {
-    "id": "349da1f392609f7b1d6acb82",
-    "time": 1797643245,
-    "page": "truyen-tranh.html",
-    "section": "Truyện Tranh",
     "text": "Đã cập nhật nội dung"
   }
 ]
