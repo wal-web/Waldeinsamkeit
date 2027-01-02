@@ -1,5 +1,12 @@
 [
   {
+    "id": "13c6771a9ff1b8ef8237c2f4",
+    "time": 1798862427,
+    "page": "ai-bl.html",
+    "section": "AI BL",
+    "text": "Đã cập nhật nội dung"
+  },
+  {
     "id": "d6b4d72082f840b87ccb6a93",
     "time": 1798761195,
     "page": "ai-bl.html?film=the-return",
@@ -340,13 +347,6 @@
     "time": 1797643245,
     "page": "shounen.html",
     "section": "Shounen",
-    "text": "Đã cập nhật nội dung"
-  },
-  {
-    "id": "ff8c4c925557443ec26961e7",
-    "time": 1797643245,
-    "page": "the-loai-khac.html",
-    "section": "Các thể loại khác",
     "text": "Đã cập nhật nội dung"
   }
 ]
