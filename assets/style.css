@@ -412,3 +412,126 @@ body::before {
 .locked-film button:disabled { opacity: .7; cursor: wait }
 .locked-film [role="status"] { margin: 0 }
 .locked-film [role="status"]:empty { display: none }
+
+/* Editorial layout for the Banff collection. */
+.site-header { box-shadow: 0 1px 0 #193e601f, 0 6px 24px #071d3014 }
+:where(a, button, summary, input, select):focus-visible {
+  outline: 3px solid #5dbaf0;
+  outline-offset: 3px;
+}
+.home-page .hero-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 19px;
+  border: 1px solid #d5ebff99;
+  border-radius: 24px;
+  background: #102d48b3;
+}
+.home-page .section-heading {
+  border-top: 1px solid #c6e5ff70;
+  padding-top: clamp(18px, 4vw, 40px);
+}
+.home-page .feature-card { border: 1px solid #c6e5ff59; border-radius: 8px }
+.home-page .feature-desc { opacity: 1 }
+.page-heading h1, .feature-title { text-wrap: balance }
+@media (min-width: 761px) {
+  .home-page .feature-grid { grid-template-columns: 1.15fr 1fr; grid-template-rows: repeat(2, minmax(164px, auto)); gap: 12px }
+  .home-page .feature-card { height: auto; padding: 24px }
+  .home-page .feature-film { grid-row: span 2 }
+  .home-page .feature-film .feature-title { font-size: clamp(46px, 5vw, 72px) }
+  .home-page .intro-copy { border-left: 1px solid #c6e5ff70; padding-left: clamp(22px, 4vw, 54px) }
+}
+@media (max-width: 760px) {
+  .home-page .feature-grid { grid-template-columns: 1fr; gap: 12px }
+  .home-page .feature-card { height: clamp(174px, 53vw, 280px) }
+  .site-header .menu-toggle { min-width: 44px; min-height: 44px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-page .feature-card { transition: none }
+  .home-page .feature-card:hover { transform: none }
+}
+
+/* Interior pages follow the homepage's photographic editorial layout. */
+.page-heading {
+  border-inline-start: 3px solid #b5ddfa;
+  padding-inline-start: clamp(16px, 3vw, 36px);
+}
+.page-heading p { max-width: 62ch; line-height: 1.65 }
+.reading-group { border-top-color: #bddff4a6 }
+.reading-cover, .entry-grid .entry-card, .category-tile { border-radius: 10px }
+.collection-link { border-inline-end: 3px solid #c4e4fa; padding-inline-end: 18px }
+.collection-link:is(:hover, :focus-visible) { background: #12304bb3 }
+.entry-grid .entry-card { box-shadow: 0 5px 18px #06182938 }
+.entry-grid .entry-copy { padding: clamp(16px, 2vw, 24px) }
+.entry-grid .entry-copy h3 { line-height: 1.24; text-wrap: balance }
+.title-search { padding-block-end: 14px; border-bottom: 1px solid #b5ddfa66 }
+.title-search input { min-height: 44px; border-radius: 8px }
+.content-area .notice {
+  background: #132e47ba;
+  color: #f1f7fc;
+  border: 1px solid #b5ddfa66;
+  border-inline-start: 3px solid #b5ddfa;
+  border-radius: 0 8px 8px 0;
+}
+.music-years { padding-bottom: 16px; border-bottom: 1px solid #b5ddfa66 }
+.music-page .music-chart {
+  border: 1px solid #b5ddfa66;
+  border-radius: 12px;
+  background: #10263e99;
+  padding-top: 14px;
+}
+.music-chart li:focus-within { background: #24425f }
+@media (max-width: 600px) {
+  .entry-grid .entry-copy { padding: 16px }
+  .title-search input { min-width: 0; font-size: 16px }
+}
+
+.film-panel {
+  height: auto;
+  max-height: min(42rem, calc(100dvh - var(--panel-top, 12px) - 12px));
+  background: #f6f9fc;
+  border: 1px solid #c5d5e3;
+  box-shadow: 0 20px 64px #051b324d;
+}
+.film-panel header {
+  flex: none;
+  gap: 12px;
+  padding: 16px 18px;
+  background: linear-gradient(115deg, #17364e, #29566d);
+  color: #fff;
+}
+.film-panel header h2 { font-size: clamp(20px, 2vw, 26px); text-wrap: balance }
+.film-panel header button {
+  flex: none;
+  border-radius: 50%;
+  color: white;
+  background: #ffffff15;
+  border: 1px solid #ffffff44;
+}
+.film-panel header button:hover { background: #ffffff30 }
+.film-panel .film-info { flex: 0 1 auto; min-height: 0 }
+.film-panel .dou-parts a { border-radius: 8px }
+.film-panel .season-list { display: grid; gap: 8px }
+.film-panel .season-list a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 12px;
+  padding: 10px 14px;
+}
+.season-list strong { font-size: 15px }
+.season-list span { grid-column: 1; font-size: 12px }
+.season-status {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: #e3eef8;
+  color: #244968;
+  font-size: 12px;
+}
+.season-status.complete { background: #dcefe9; color: #245646 }
+@media (max-width: 620px) {
+  .film-panel { max-height: 85dvh }
+}

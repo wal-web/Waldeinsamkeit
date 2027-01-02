@@ -54,3 +54,11 @@ body:has(#reader[open]) { overflow:hidden }
 #reader button { font-size:26px; background:none; border:0; cursor:pointer; color:var(--navy) }
 #reader iframe { border:0; width:100%; flex:1 }
 .reader-info:not(:empty) { padding:20px; overflow:auto }
+
+.tracker .library { padding-top: 18px; border-top: 1px solid #b5ddfa66 }
+.library-bar h2 { font-family: var(--serif); font-size: clamp(24px, 3vw, 32px) }
+.library-bar output { font-variant-numeric: tabular-nums }
+.tracker .shelf { border: 1px solid #b5ddfa80; border-radius: 9px; background: #10263e66 }
+.tracker th { background: #e5f1fa; color: #183952 }
+.tracker td { border-color: #c5e3f559 }
+.tracker .library-bar input { min-height: 44px; border-radius: 8px }
